@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FOCUS">
+<meta name="theme-color" content="#07080F">
+<title>FOCUS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080F;
+    --surface: #0E1020;
+    --panel: #141628;
+    --border: #1E2140;
+    --text: #E8EAFF;
+    --soft: #7B82B0;
+    --muted: #3A3F6A;
+    --c1: #8899AA;
+    --c2: #4DA6FF;
+    --c3: #B44FFF;
+    --c4: #FFB700;
+    --c5: #FF4466;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+
+- { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { height:100%; overflow:hidden; }
+  body {
+  height:100%; background:var(–bg); color:var(–text);
+  font-family:‘Rajdhani’,sans-serif; overflow:hidden;
+  position:fixed; width:100%;
+  }
+
+/* AMBIENT BG */
+body::before {
+content:’’; position:fixed; inset:0; pointer-events:none; z-index:0;
+background:
+radial-gradient(ellipse 80% 40% at 50% 0%, rgba(77,166,255,.07), transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 100%, rgba(180,79,255,.05), transparent 55%);
+}
+
+/* LAYOUT */
+#app { height:100%; display:flex; flex-direction:column; position:relative; z-index:1; }
+
+/* NAV */
+nav {
+padding: calc(var(–safe-top) + 10px) 16px 10px;
+display:flex; align-items:center; justify-content:space-between;
+background:rgba(7,8,15,.92); border-bottom:1px solid var(–border);
+backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+position:relative; z-index:20; flex-shrink:0;
+}
+.logo {
+font-family:‘Cinzel Decorative’,serif; font-size:18px; font-weight:900;
+letter-spacing:3px;
+background:linear-gradient(135deg,#4DA6FF,#B44FFF);
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.gems-pill {
+display:flex; align-items:center; gap:5px;
+background:var(–panel); border:1px solid var(–border);
+border-radius:20px; padding:5px 12px;
+font-weight:700; font-size:15px; letter-spacing:1px;
+}
+
+/* SCROLL AREA */
+#content {
+flex:1; overflow-y:auto; overflow-x:hidden;
+-webkit-overflow-scrolling:touch;
+padding-bottom:calc(var(–safe-bot) + 72px);
+}
+
+/* BOTTOM NAV */
+#bottom-nav {
+position:fixed; bottom:0; left:0; right:0; z-index:20;
+padding-bottom:var(–safe-bot);
+background:rgba(7,8,15,.95); border-top:1px solid var(–border);
+backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+display:flex;
+}
+.nav-btn {
+flex:1; padding:10px 4px 8px; border:none; background:transparent;
+display:flex; flex-direction:column; align-items:center; gap:3px;
+cursor:pointer; transition:all .2s;
+}
+.nav-btn .nb-icon { font-size:20px; transition:transform .2s; }
+.nav-btn .nb-label {
+font-family:‘Rajdhani’,sans-serif; font-size:10px; font-weight:600;
+letter-spacing:1px; text-transform:uppercase; color:var(–soft);
+transition:color .2s;
+}
+.nav-btn.active .nb-label { color:var(–c2); }
+.nav-btn.active .nb-icon { transform:scale(1.15); filter:drop-shadow(0 0 6px var(–c2)); }
+
+/* ═══════════════════════
+TIMER TAB
+═══════════════════════ */
+.timer-wrap {
+display:flex; flex-direction:column; align-items:center;
+padding:20px 16px; gap:20px;
+}
+
+/* Mode Pills */
+.mode-pills {
+display:flex; background:var(–panel); border-radius:12px;
+padding:4px; gap:3px; width:100%;
+}
+.mode-pill {
+flex:1; padding:8px 4px; border:none; border-radius:9px;
+font-family:‘Rajdhani’,sans-serif; font-size:11px; font-weight:700;
+letter-spacing:1px; text-transform:uppercase; cursor:pointer;
+transition:all .25s; background:transparent; color:var(–soft);
+}
+.mode-pill.active { color:#000; }
+
+/* Ring */
+.ring-wrap { position:relative; width:250px; height:250px; flex-shrink:0; }
+.ring-wrap svg { transform:rotate(-90deg); }
+.ring-center {
+position:absolute; inset:0; display:flex; flex-direction:column;
+align-items:center; justify-content:center; gap:4px;
+}
+.ring-time {
+font-family:‘Cinzel Decorative’,serif; font-size:48px;
+letter-spacing:2px; line-height:1; color:var(–text);
+}
+.ring-mode {
+font-size:10px; letter-spacing:3px; text-transform:uppercase;
+}
+.ring-gem-earned {
+font-size:13px; color:var(–c4); letter-spacing:1px; font-weight:700;
+animation:popUp .4s both;
+}
+
+/* Dots */
+.session-dots { display:flex; gap:8px; }
+.sdot {
+width:10px; height:10px; border-radius:50%;
+background:var(–border); transition:all .3s;
+}
+.sdot.done { background:var(–c2); box-shadow:0 0 8px var(–c2); }
+.sdot.current { background:var(–c4); box-shadow:0 0 8px var(–c4); animation:dotPulse 1.5s infinite; }
+
+/* Controls */
+.controls { display:flex; align-items:center; gap:14px; }
+.ctrl-btn {
+width:48px; height:48px; border-radius:50%; border:1px solid var(–border);
+background:transparent; color:var(–soft); font-size:18px; cursor:pointer;
+display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.ctrl-btn:active { transform:scale(.92); }
+.play-btn {
+width:72px; height:72px; border-radius:50%; border:none;
+font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+transition:all .2s; color:#fff;
+}
+.play-btn:active { transform:scale(.93); }
+
+/* Settings card */
+.settings-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:14px; padding:14px 16px; width:100%;
+}
+.settings-row { display:flex; gap:10px; }
+.setting-group { flex:1; display:flex; flex-direction:column; gap:5px; }
+.setting-input {
+background:var(–surface); border:1px solid var(–border);
+border-radius:9px; padding:9px 8px; color:var(–text);
+font-family:‘Rajdhani’,sans-serif; font-size:16px;
+text-align:center; width:100%; outline:none;
+-webkit-appearance:none;
+}
+.setting-label {
+font-size:9px; color:var(–soft); letter-spacing:1.5px;
+text-transform:uppercase; text-align:center;
+}
+
+/* Champions */
+.champions-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:14px; padding:14px 16px; width:100%;
+}
+.champ-label {
+font-size:9px; color:var(–soft); letter-spacing:2px;
+text-transform:uppercase; margin-bottom:12px;
+}
+.champ-row { display:flex; gap:10px; justify-content:center; }
+.champ-card {
+width:76px; height:114px; border-radius:10px; overflow:hidden;
+position:relative; flex-shrink:0;
+}
+.champ-card img {
+width:100%; height:100%; object-fit:cover; object-position:top;
+}
+.champ-ph {
+width:100%; height:100%; background:var(–surface);
+display:flex; align-items:center; justify-content:center; font-size:22px;
+}
+.champ-name {
+position:absolute; bottom:0; left:0; right:0;
+padding:10px 4px 4px;
+background:linear-gradient(transparent,rgba(0,0,0,.95));
+font-size:7px; font-weight:700; text-align:center; line-height:1.3;
+}
+
+.timer-hint {
+font-size:10px; color:var(–muted); letter-spacing:1px;
+text-align:center; line-height:1.8;
+}
+
+/* ═══════════════════════
+GACHA TAB
+═══════════════════════ */
+.gacha-wrap {
+display:flex; flex-direction:column; align-items:center;
+padding:24px 16px; gap:22px;
+}
+.gacha-title {
+font-family:‘Cinzel Decorative’,serif;
+font-size:clamp(22px,7vw,36px); font-weight:900;
+text-align:center; line-height:1.1; letter-spacing:2px;
+background:linear-gradient(135deg,#FFB700,#FF4466,#B44FFF);
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.gacha-sub {
+font-size:10px; color:var(–soft); letter-spacing:2px;
+text-transform:uppercase; text-align:center; margin-top:4px;
+}
+
+/* ORB */
+.orb-wrap {
+position:relative; width:200px; height:200px;
+display:flex; align-items:center; justify-content:center;
+}
+.orb-ring {
+position:absolute; border-radius:50%; border:1px solid;
+pointer-events:none;
+}
+.orb-ring-1 { width:196px; height:196px; border-color:rgba(77,166,255,.18); animation:orbRot 8s linear infinite; }
+.orb-ring-2 { width:212px; height:212px; border-color:rgba(180,79,255,.12); animation:orbRot 13s linear infinite reverse; }
+.orb-glow {
+position:absolute; inset:-24px; border-radius:50%;
+background:radial-gradient(circle,rgba(77,166,255,.1),transparent 70%);
+animation:orbGlow 2.5s ease-in-out infinite;
+}
+.orb-btn {
+width:168px; height:168px; border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#1A2540,#080C18);
+border:2px solid rgba(77,166,255,.38);
+box-shadow:0 0 40px rgba(77,166,255,.18),0 0 80px rgba(180,79,255,.08);
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+gap:5px; cursor:pointer; transition:all .2s; position:relative; z-index:1;
+-webkit-tap-highlight-color:transparent;
+}
+.orb-btn:active { transform:scale(.95); box-shadow:0 0 20px rgba(77,166,255,.3); }
+.orb-icon { font-size:36px; filter:drop-shadow(0 0 10px rgba(77,166,255,.9)); }
+.orb-lbl { font-family:‘Cinzel Decorative’,serif; font-size:11px; color:var(–c2); letter-spacing:2px; }
+.orb-cost { font-size:10px; color:var(–soft); letter-spacing:1px; }
+
+.pull-btns { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.pull-btn-multi {
+padding:11px 22px; border-radius:12px;
+border:1px solid rgba(180,79,255,.4); background:transparent;
+color:#C880FF; font-family:‘Rajdhani’,sans-serif;
+font-size:13px; font-weight:600; letter-spacing:1px; cursor:pointer;
+transition:all .2s;
+}
+.pull-btn-multi:active { transform:scale(.96); }
+.demo-btn {
+padding:11px 18px; border-radius:12px;
+border:1px dashed var(–muted); background:transparent;
+color:var(–soft); font-family:‘Rajdhani’,sans-serif;
+font-size:12px; cursor:pointer; letter-spacing:1px;
+}
+.demo-btn:active { transform:scale(.96); }
+
+/* Rates */
+.rates-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:14px; padding:14px 16px;
+display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:100%;
+}
+.rate-item { text-align:center; }
+.rate-stars { font-size:11px; letter-spacing:1px; }
+.rate-pct { font-size:16px; font-weight:700; margin-top:1px; }
+.rate-name { font-size:9px; color:var(–soft); letter-spacing:1px; text-transform:uppercase; }
+
+/* Pity */
+.pity-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:14px; padding:14px 16px; width:100%;
+}
+.pity-header {
+display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;
+}
+.pity-lbl { font-size:9px; color:var(–soft); letter-spacing:2px; text-transform:uppercase; }
+.pity-count { font-size:11px; color:var(–soft); }
+.pity-bar-bg { height:6px; background:var(–surface); border-radius:3px; overflow:hidden; }
+.pity-bar-fill {
+height:100%; border-radius:3px;
+background:linear-gradient(90deg,var(–c2),var(–c3),var(–c4));
+transition:width .6s;
+}
+.pity-hint { font-size:9px; color:var(–muted); margin-top:6px; line-height:1.6; }
+
+/* ═══════════════════════
+COLLECTION TAB
+═══════════════════════ */
+.coll-wrap { padding:16px; }
+.coll-header {
+display:flex; align-items:center; justify-content:space-between;
+margin-bottom:14px; gap:10px; flex-wrap:wrap;
+}
+.coll-title {
+font-family:‘Cinzel Decorative’,serif; font-size:16px;
+background:linear-gradient(135deg,var(–c2),var(–c3));
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.filter-row { display:flex; gap:5px; flex-wrap:wrap; }
+.filter-btn {
+padding:5px 10px; border-radius:20px;
+border:1px solid var(–border); background:transparent;
+color:var(–soft); font-family:‘Rajdhani’,sans-serif;
+font-size:11px; font-weight:600; cursor:pointer; transition:all .2s;
+}
+.filter-btn.active { border-color:var(–c2); color:var(–c2); }
+
+.coll-grid {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+.coll-card {
+border-radius:11px; overflow:hidden; cursor:pointer;
+aspect-ratio:2/3; position:relative; transition:transform .2s;
+}
+.coll-card:active { transform:scale(.95); }
+.coll-card img, .coll-card .coll-ph {
+width:100%; height:100%; object-fit:cover; object-position:top;
+}
+.coll-ph {
+background:var(–surface); display:flex;
+align-items:center; justify-content:center; font-size:24px;
+}
+.coll-ov {
+position:absolute; bottom:0; left:0; right:0;
+padding:14px 6px 6px;
+background:linear-gradient(transparent,rgba(0,0,0,.94));
+text-align:center;
+}
+.coll-ov-name { font-size:9px; font-weight:700; line-height:1.2; }
+.coll-ov-stars { font-size:8px; letter-spacing:2px; margin-top:2px; display:block; }
+.coll-empty {
+grid-column:1/-1; text-align:center; padding:60px 20px; color:var(–soft);
+}
+.coll-empty-icon { font-size:40px; margin-bottom:12px; }
+
+/* ═══════════════════════
+STATS TAB
+═══════════════════════ */
+.stats-wrap { padding:16px; display:flex; flex-direction:column; gap:14px; }
+.stats-title {
+font-family:‘Cinzel Decorative’,serif; font-size:16px;
+background:linear-gradient(135deg,var(–c4),var(–c3));
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.stat-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:13px; padding:14px 12px; text-align:center;
+}
+.stat-val {
+font-family:‘Cinzel Decorative’,serif; font-size:22px;
+background:linear-gradient(135deg,var(–c4),var(–c2));
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-lbl { font-size:9px; color:var(–soft); letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+.breakdown-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:13px; padding:14px 16px;
+}
+.breakdown-title { font-size:10px; color:var(–soft); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; }
+.rarity-row { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+.rarity-name { width:64px; font-size:10px; font-weight:600; }
+.rarity-bar-bg { flex:1; height:6px; background:var(–surface); border-radius:3px; overflow:hidden; }
+.rarity-bar-fill { height:100%; border-radius:3px; transition:width .8s; }
+.rarity-cnt { width:20px; text-align:right; font-size:10px; color:var(–soft); }
+
+/* ═══════════════════════
+CINEMATIC
+═══════════════════════ */
+#cinematic {
+position:fixed; inset:0; z-index:1000;
+background:#000; display:none;
+flex-direction:column; align-items:center; justify-content:center;
+font-family:‘Rajdhani’,sans-serif;
+}
+#cinematic.open { display:flex; }
+
+/* Charge */
+#cin-charge {
+display:none; flex-direction:column;
+align-items:center; justify-content:center; gap:20px;
+position:absolute; inset:0;
+}
+#cin-charge.show { display:flex; }
+.charge-ring {
+width:160px; height:160px; border-radius:50%;
+border:2px solid rgba(77,166,255,.3);
+display:flex; align-items:center; justify-content:center;
+animation:spin .55s linear infinite;
+}
+.charge-core {
+width:68px; height:68px; border-radius:50%;
+background:radial-gradient(circle,#fff,#4DA6FF,transparent);
+animation:breathe .38s ease-in-out infinite alternate;
+}
+.charge-text {
+font-family:‘Cinzel Decorative’,serif; font-size:13px;
+color:var(–c2); letter-spacing:4px;
+animation:breathe .5s ease-in-out infinite alternate;
+}
+
+/* Flash */
+#cin-flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+
+/* Queue */
+#cin-queue {
+display:none; flex-direction:column;
+align-items:center; gap:14px; width:100%;
+position:absolute; inset:0; justify-content:center; padding:16px 0;
+}
+#cin-queue.show { display:flex; }
+.q-hint {
+font-family:‘Cinzel Decorative’,serif; font-size:10px;
+color:var(–soft); letter-spacing:3px; text-align:center; padding:0 16px;
+}
+.q-scroll { overflow-x:auto; width:100%; padding:4px 16px 12px; -webkit-overflow-scrolling:touch; }
+.q-inner { display:flex; gap:8px; width:max-content; margin:0 auto; }
+.q-slot {
+width:120px; height:180px; border-radius:12px; flex-shrink:0;
+background:linear-gradient(135deg,#0E1020,#141628);
+border:2px solid var(–muted);
+display:flex; align-items:center; justify-content:center;
+font-size:28px; color:var(–muted); cursor:pointer; transition:all .2s;
+position:relative; overflow:hidden;
+}
+.q-slot.revealed { border:none; }
+.q-slot img { width:100%; height:100%; object-fit:cover; object-position:top; }
+.q-slot .q-ph { width:100%; height:100%; background:var(–surface); display:flex; align-items:center; justify-content:center; font-size:28px; }
+.q-slot-ov {
+position:absolute; bottom:0; left:0; right:0;
+padding:14px 6px 6px;
+background:linear-gradient(transparent,rgba(0,0,0,.94));
+text-align:center;
+}
+.q-slot-name { font-size:10px; font-weight:700; line-height:1.2; }
+.q-slot-stars { font-size:9px; letter-spacing:2px; margin-top:2px; display:block; }
+
+.q-progress-wrap { display:flex; flex-direction:column; align-items:center; gap:5px; }
+.q-progress-bg { width:180px; height:4px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden; }
+.q-progress-fill { height:100%; background:linear-gradient(90deg,var(–c2),var(–c3)); border-radius:2px; transition:width .3s; }
+.q-progress-txt { font-size:9px; color:var(–soft); letter-spacing:2px; }
+
+/* Spotlight */
+#cin-spotlight {
+display:none; flex-direction:column;
+align-items:center; gap:14px; padding:16px;
+position:absolute; inset:0; justify-content:center;
+}
+#cin-spotlight.show { display:flex; }
+.spot-rarity {
+font-family:‘Cinzel Decorative’,serif; font-weight:900; letter-spacing:4px;
+font-size:clamp(22px,7vw,42px); animation:fadeUp .55s both;
+}
+.big-card {
+width:220px; height:330px; border-radius:18px; overflow:hidden;
+position:relative; display:flex; flex-direction:column;
+cursor:pointer; animation:landIn .65s cubic-bezier(.34,1.56,.64,1) both;
+flex-shrink:0;
+}
+.big-card img { width:100%; flex:1; object-fit:cover; object-position:top; }
+.big-card .big-card-ph { width:100%; flex:1; background:var(–surface); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.big-card-bot {
+position:absolute; bottom:0; left:0; right:0;
+padding:16px 12px 12px;
+background:linear-gradient(transparent,rgba(0,0,0,.96) 28%);
+}
+.bc-stars { font-size:13px; letter-spacing:3px; margin-bottom:3px; }
+.bc-name { font-size:18px; font-weight:700; letter-spacing:1px; line-height:1.1; }
+.bc-anime { font-size:9px; letter-spacing:2px; text-transform:uppercase; opacity:.6; margin-top:2px; }
+.bc-move { font-size:11px; opacity:.82; margin-top:6px; font-style:italic; }
+.spot-hint { font-family:‘Cinzel Decorative’,serif; font-size:9px; color:var(–soft); letter-spacing:3px; animation:fadeUp .5s .8s both; }
+.spot-close {
+padding:10px 28px; border:1px solid var(–border); background:transparent;
+color:var(–soft); font-family:‘Rajdhani’,sans-serif; font-size:12px;
+font-weight:600; letter-spacing:2px; text-transform:uppercase;
+border-radius:10px; cursor:pointer; animation:fadeUp .5s 1s both;
+}
+.spot-close:active { transform:scale(.95); }
+
+/* Rarity label flash */
+.r-flash {
+position:fixed; top:50%; left:50%; pointer-events:none;
+font-family:‘Cinzel Decorative’,serif; font-weight:900;
+font-size:clamp(24px,8vw,48px); letter-spacing:4px; white-space:nowrap;
+animation:rFlash .7s cubic-bezier(.34,1.56,.64,1) forwards;
+z-index:1001;
+}
+
+/* Rarity borders */
+.r1 { border:2px solid var(–c1); }
+.r2 { border:2px solid var(–c2); box-shadow:0 0 18px rgba(77,166,255,.35); }
+.r3 { border:2px solid var(–c3); box-shadow:0 0 24px rgba(180,79,255,.45); }
+.r4 { border:2px solid var(–c4); box-shadow:0 0 32px rgba(255,183,0,.55); }
+.r5 { border:2px solid var(–c5); box-shadow:0 0 44px rgba(255,68,102,.7); }
+
+/* BREAK LOCK */
+#break-lock {
+position:fixed; inset:0; z-index:900;
+background:rgba(0,0,0,.93); backdrop-filter:blur(10px);
+display:none; flex-direction:column;
+align-items:center; justify-content:center; gap:16px;
+text-align:center; padding:24px;
+}
+#break-lock.open { display:flex; }
+.break-icon { font-size:52px; }
+.break-title {
+font-family:‘Cinzel Decorative’,serif; font-size:26px; font-weight:900;
+letter-spacing:4px;
+background:linear-gradient(135deg,#4BFFB0,#4DA6FF);
+-webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.break-msg { font-size:14px; color:var(–soft); max-width:280px; line-height:1.7; }
+.break-time { font-family:‘Cinzel Decorative’,serif; font-size:52px; color:#4BFFB0; letter-spacing:4px; }
+.break-tip { font-size:13px; color:var(–soft); letter-spacing:1px; }
+.break-bar-bg { width:220px; height:5px; background:var(–border); border-radius:3px; overflow:hidden; }
+.break-bar-fill { height:100%; background:linear-gradient(90deg,#4BFFB0,#4DA6FF); transition:width 1s linear; }
+
+/* MODAL */
+#modal {
+position:fixed; inset:0; z-index:800;
+background:rgba(0,0,0,.85); backdrop-filter:blur(8px);
+display:none; align-items:center; justify-content:center; padding:20px;
+}
+#modal.open { display:flex; }
+.modal-box {
+background:var(–panel); border:1px solid var(–border);
+border-radius:20px; overflow:hidden; width:100%; max-width:300px;
+animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-img { width:100%; height:190px; object-fit:cover; object-position:top; display:block; }
+.modal-ph { width:100%; height:190px; background:var(–surface); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.modal-body { padding:16px; }
+.modal-stars { font-size:14px; letter-spacing:3px; margin-bottom:4px; }
+.modal-name { font-size:20px; font-weight:700; letter-spacing:1px; }
+.modal-anime { font-size:9px; letter-spacing:2px; color:var(–soft); text-transform:uppercase; margin-top:2px; }
+.modal-section { font-size:9px; color:var(–soft); letter-spacing:2px; text-transform:uppercase; margin-top:12px; margin-bottom:3px; }
+.modal-move { font-size:14px; font-weight:600; }
+.power-row { display:flex; align-items:center; gap:9px; margin-top:5px; }
+.power-bg { flex:1; height:5px; background:var(–surface); border-radius:3px; overflow:hidden; }
+.power-fill { height:100%; border-radius:3px; }
+.modal-close-btn {
+width:100%; padding:13px; border:none; border-top:1px solid var(–border);
+background:transparent; color:var(–soft);
+font-family:‘Rajdhani’,sans-serif; font-size:13px; font-weight:600;
+letter-spacing:1px; cursor:pointer;
+}
+
+/* REMINDER */
+#reminder {
+position:fixed; top:calc(var(–safe-top) + 70px); left:50%;
+transform:translateX(-50%) translateY(-120px);
+background:var(–panel); border:1px solid var(–c4);
+border-radius:12px; padding:10px 18px; font-size:13px; font-weight:600;
+z-index:500; transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+white-space:nowrap; pointer-events:none;
+}
+#reminder.show { transform:translateX(-50%) translateY(0); }
+
+/* TOAST */
+#toast {
+position:fixed; bottom:calc(var(–safe-bot) + 80px); left:50%;
+transform:translateX(-50%) translateY(80px);
+background:var(–panel); border:1px solid var(–border);
+border-radius:12px; padding:10px 18px; font-size:13px; font-weight:600;
+z-index:600; transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+white-space:nowrap; pointer-events:none;
+}
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+/* CANVAS FX */
+#fx-canvas { position:fixed; inset:0; pointer-events:none; z-index:950; }
+
+/* KEYFRAMES */
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes breathe { from { transform:scale(.78); opacity:.7; } to { transform:scale(1.18); opacity:1; } }
+@keyframes orbRot { to { transform:rotate(360deg); } }
+@keyframes orbGlow { 0%,100% { opacity:.6; transform:scale(1); } 50% { opacity:1; transform:scale(1.07); } }
+@keyframes dotPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.6; transform:scale(.82); } }
+@keyframes popUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes landIn { from { transform:translateY(40px) scale(.82); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes modalIn { from { transform:scale(.85); opacity:0; } to { transform:scale(1); opacity:1; } }
+@keyframes rFlash {
+0% { transform:translate(-50%,-50%) scale(0); opacity:0; }
+60% { transform:translate(-50%,-50%) scale(1.1); opacity:1; }
+100% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width:3px; height:3px; }
+::-webkit-scrollbar-track { background:var(–surface); }
+::-webkit-scrollbar-thumb { background:var(–muted); border-radius:2px; }
+input[type=number]::-webkit-inner-spin-button { opacity:1; }
+</style>
+
+</head>
+<body>
+<canvas id="fx-canvas"></canvas>
+<div id="reminder"></div>
+<div id="toast"></div>
+
+<!-- BREAK LOCK -->
+
+<div id="break-lock">
+  <div class="break-icon">🔥</div>
+  <div class="break-title">RECOVERY MODE</div>
+  <div class="break-msg">You earned this. Rest is part of the protocol.</div>
+  <div class="break-time" id="break-time-display">05:00</div>
+  <div class="break-tip" id="break-tip-text">💧 Drink some water</div>
+  <div class="break-bar-bg"><div class="break-bar-fill" id="break-bar" style="width:0%"></div></div>
+</div>
+
+<!-- CINEMATIC -->
+
+<div id="cinematic">
+  <!-- Charge -->
+  <div id="cin-charge">
+    <div class="charge-ring"><div class="charge-core"></div></div>
+    <div class="charge-text">SUMMONING…</div>
+  </div>
+  <!-- Flash -->
+  <div id="cin-flash"></div>
+  <!-- Queue -->
+  <div id="cin-queue">
+    <div class="q-hint" id="q-hint">TAP EACH CARD TO REVEAL · BEST IS LAST</div>
+    <div class="q-scroll"><div class="q-inner" id="q-inner"></div></div>
+    <div class="q-progress-wrap">
+      <div class="q-progress-bg"><div class="q-progress-fill" id="q-prog-fill" style="width:0%"></div></div>
+      <div class="q-progress-txt" id="q-prog-txt">0 / 0 revealed</div>
+    </div>
+  </div>
+  <!-- Spotlight -->
+  <div id="cin-spotlight">
+    <div class="spot-rarity" id="spot-rarity"></div>
+    <div class="big-card" id="big-card" onclick="closeCin()"></div>
+    <div class="spot-hint">TAP CARD TO DISMISS</div>
+    <button class="spot-close" onclick="closeCin()">CONTINUE</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+
+<div id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- MAIN APP -->
+
+<div id="app">
+  <nav>
+    <div class="logo">FOCUS</div>
+    <div class="gems-pill">💎 <span id="gem-count">150</span></div>
+  </nav>
+
+  <div id="content">
+    <!-- TIMER -->
+    <div id="tab-timer" class="timer-wrap">
+      <div class="mode-pills">
+        <button class="mode-pill active" id="pill-focus" onclick="switchMode('focus')">Focus</button>
+        <button class="mode-pill" id="pill-short" onclick="switchMode('short')">Short Break</button>
+        <button class="mode-pill" id="pill-long" onclick="switchMode('long')">Long Break</button>
+      </div>
+
+```
+  <div class="ring-wrap">
+    <svg width="250" height="250" viewBox="0 0 250 250">
+      <defs>
+        <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" id="rg-s1"/>
+          <stop offset="100%" id="rg-s2"/>
+        </linearGradient>
+      </defs>
+      <circle cx="125" cy="125" r="108" fill="none" stroke="#141628" stroke-width="8"/>
+      <circle cx="125" cy="125" r="108" fill="none" stroke="url(#rg)" stroke-width="8"
+        stroke-linecap="round" id="ring-progress"
+        stroke-dasharray="678.6" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ring-center">
+      <div class="ring-time" id="ring-time">45:00</div>
+      <div class="ring-mode" id="ring-mode">FOCUS</div>
+      <div class="ring-gem-earned" id="ring-gem" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="session-dots" id="session-dots">
+    <div class="sdot current" id="dot0"></div>
+    <div class="sdot" id="dot1"></div>
+    <div class="sdot" id="dot2"></div>
+    <div class="sdot" id="dot3"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="resetTimer()">↺</button>
+    <button class="play-btn" id="play-btn" onclick="toggleTimer()">▶</button>
+    <button class="ctrl-btn" onclick="skipPhase()">⏭</button>
+  </div>
+
+  <div class="settings-card">
+    <div class="settings-row">
+      <div class="setting-group">
+        <input class="setting-input" id="set-focus" type="number" value="45" min="1" max="120">
+        <div class="setting-label">Focus min</div>
+      </div>
+      <div class="setting-group">
+        <input class="setting-input" id="set-short" type="number" value="10" min="1" max="60">
+        <div class="setting-label">Short break</div>
+      </div>
+      <div class="setting-group">
+        <input class="setting-input" id="set-long" type="number" value="20" min="1" max="60">
+        <div class="setting-label">Long break</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="champions-card" id="champions-card" style="display:none">
+    <div class="champ-label">Your Champions</div>
+    <div class="champ-row" id="champ-row"></div>
+  </div>
+
+  <div class="timer-hint">
+    Complete sessions to earn 💎 gems<br>
+    Short session: +15 💎 · Long session: +25 💎
+  </div>
+</div>
+
+<!-- GACHA -->
+<div id="tab-gacha" class="gacha-wrap" style="display:none">
+  <div>
+    <div class="gacha-title">SUMMON YOUR<br>LEGEND</div>
+    <div class="gacha-sub">spend gems · pull · collect</div>
+  </div>
+
+  <div class="orb-wrap">
+    <div class="orb-glow"></div>
+    <div class="orb-ring orb-ring-1"></div>
+    <div class="orb-ring orb-ring-2"></div>
+    <div class="orb-btn" id="orb-btn" onclick="doPull(1)">
+      <div class="orb-icon">⚡</div>
+      <div class="orb-lbl">SINGLE</div>
+      <div class="orb-cost">💎 10 gems</div>
+    </div>
+  </div>
+
+  <div class="pull-btns">
+    <button class="pull-btn-multi" id="multi-btn" onclick="doPull(10)">🌟 10-Pull · 💎 90</button>
+    <button class="demo-btn" onclick="addGems(100)">+ 100 💎 Demo</button>
+  </div>
+
+  <div class="rates-card">
+    <div class="rate-item">
+      <div class="rate-stars" style="color:var(--c5)">★★★★★</div>
+      <div class="rate-pct" style="color:var(--c5)">2%</div>
+      <div class="rate-name">Mythic</div>
+    </div>
+    <div class="rate-item">
+      <div class="rate-stars" style="color:var(--c4)">★★★★</div>
+      <div class="rate-pct" style="color:var(--c4)">8%</div>
+      <div class="rate-name">Legend</div>
+    </div>
+    <div class="rate-item">
+      <div class="rate-stars" style="color:var(--c3)">★★★</div>
+      <div class="rate-pct" style="color:var(--c3)">20%</div>
+      <div class="rate-name">Epic</div>
+    </div>
+    <div class="rate-item">
+      <div class="rate-stars" style="color:var(--c2)">★★</div>
+      <div class="rate-pct" style="color:var(--c2)">35%</div>
+      <div class="rate-name">Rare</div>
+    </div>
+    <div class="rate-item">
+      <div class="rate-stars" style="color:var(--c1)">★</div>
+      <div class="rate-pct" style="color:var(--c1)">35%</div>
+      <div class="rate-name">Common</div>
+    </div>
+  </div>
+
+  <div class="pity-card">
+    <div class="pity-header">
+      <div class="pity-lbl">Pity Counter</div>
+      <div class="pity-count"><span id="pity-num">0</span>/50</div>
+    </div>
+    <div class="pity-bar-bg"><div class="pity-bar-fill" id="pity-bar" style="width:0%"></div></div>
+    <div class="pity-hint">Guaranteed ★★★★★ within 50 pulls · Best card always shown last</div>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<div id="tab-collection" class="coll-wrap" style="display:none">
+  <div class="coll-header">
+    <div class="coll-title">Collection <span id="coll-count" style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--soft)"></span></div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter(5,this)">★★★★★</button>
+      <button class="filter-btn" onclick="setFilter(4,this)">★★★★</button>
+      <button class="filter-btn" onclick="setFilter(3,this)">★★★</button>
+    </div>
+  </div>
+  <div class="coll-grid" id="coll-grid"></div>
+</div>
+
+<!-- STATS -->
+<div id="tab-stats" class="stats-wrap" style="display:none">
+  <div class="stats-title">Your Legacy</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="s-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-pulls">0</div><div class="stat-lbl">Total Pulls</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-unique">0</div><div class="stat-lbl">Unique Cards</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-mythic">0</div><div class="stat-lbl">★★★★★ Pulls</div></div>
+  </div>
+  <div class="breakdown-card">
+    <div class="breakdown-title">Rarity Breakdown</div>
+    <div class="rarity-row"><div class="rarity-name" style="color:var(--c5)">Mythic</div><div class="rarity-bar-bg"><div class="rarity-bar-fill" id="br5" style="background:var(--c5);width:0%"></div></div><div class="rarity-cnt" id="bc5">0</div></div>
+    <div class="rarity-row"><div class="rarity-name" style="color:var(--c4)">Legend</div><div class="rarity-bar-bg"><div class="rarity-bar-fill" id="br4" style="background:var(--c4);width:0%"></div></div><div class="rarity-cnt" id="bc4">0</div></div>
+    <div class="rarity-row"><div class="rarity-name" style="color:var(--c3)">Epic</div><div class="rarity-bar-bg"><div class="rarity-bar-fill" id="br3" style="background:var(--c3);width:0%"></div></div><div class="rarity-cnt" id="bc3">0</div></div>
+    <div class="rarity-row"><div class="rarity-name" style="color:var(--c2)">Rare</div><div class="rarity-bar-bg"><div class="rarity-bar-fill" id="br2" style="background:var(--c2);width:0%"></div></div><div class="rarity-cnt" id="bc2">0</div></div>
+    <div class="rarity-row"><div class="rarity-name" style="color:var(--c1)">Common</div><div class="rarity-bar-bg"><div class="rarity-bar-fill" id="br1" style="background:var(--c1);width:0%"></div></div><div class="rarity-cnt" id="bc1">0</div></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+
+  <div id="bottom-nav">
+    <button class="nav-btn active" id="nb-timer" onclick="showTab('timer')">
+      <span class="nb-icon">⏱</span><span class="nb-label">Timer</span>
+    </button>
+    <button class="nav-btn" id="nb-gacha" onclick="showTab('gacha')">
+      <span class="nb-icon">✦</span><span class="nb-label">Gacha</span>
+    </button>
+    <button class="nav-btn" id="nb-collection" onclick="showTab('collection')">
+      <span class="nb-icon">🎴</span><span class="nb-label">Collection</span>
+    </button>
+    <button class="nav-btn" id="nb-stats" onclick="showTab('stats')">
+      <span class="nb-icon">📊</span><span class="nb-label">Stats</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// DATA
+// ════════════════════════════════════
+const CHARS = [
+  {id:1,name:"Naruto Uzumaki",anime:"Naruto",move:"Rasengan",power:88,malId:17,stars:4},
+  {id:2,name:"Sasuke Uchiha",anime:"Naruto",move:"Chidori",power:90,malId:13,stars:5},
+  {id:3,name:"Itachi Uchiha",anime:"Naruto",move:"Amaterasu",power:95,malId:10,stars:5},
+  {id:4,name:"Kakashi Hatake",anime:"Naruto",move:"Lightning Blade",power:87,malId:11,stars:4},
+  {id:5,name:"Rock Lee",anime:"Naruto",move:"Eight Gates",power:78,malId:239,stars:3},
+  {id:6,name:"Gaara",anime:"Naruto",move:"Sand Burial",power:82,malId:107,stars:3},
+  {id:7,name:"Monkey D. Luffy",anime:"One Piece",move:"Gear Fifth",power:99,malId:40,stars:5},
+  {id:8,name:"Roronoa Zoro",anime:"One Piece",move:"Three Sword Style",power:93,malId:62,stars:5},
+  {id:9,name:"Trafalgar Law",anime:"One Piece",move:"Room: Shambles",power:89,malId:4207,stars:4},
+  {id:10,name:"Portgas D. Ace",anime:"One Piece",move:"Fire Fist",power:88,malId:744,stars:4},
+  {id:11,name:"Nico Robin",anime:"One Piece",move:"Mil Fleur",power:80,malId:186,stars:3},
+  {id:12,name:"Sanji",anime:"One Piece",move:"Ifrit Jambe",power:91,malId:305,stars:4},
+  {id:13,name:"Goku",anime:"Dragon Ball Z",move:"Kamehameha",power:99,malId:246,stars:5},
+  {id:14,name:"Vegeta",anime:"Dragon Ball Z",move:"Final Flash",power:96,malId:913,stars:5},
+  {id:15,name:"Gohan",anime:"Dragon Ball Z",move:"Father-Son Kamehameha",power:94,malId:1439,stars:4},
+  {id:16,name:"Future Trunks",anime:"Dragon Ball Z",move:"Burning Attack",power:89,malId:1440,stars:4},
+  {id:17,name:"Piccolo",anime:"Dragon Ball Z",move:"Special Beam Cannon",power:83,malId:1442,stars:3},
+  {id:18,name:"Yoichi Isagi",anime:"Blue Lock",move:"Meta Vision",power:86,malId:52196,stars:4},
+  {id:19,name:"Seishiro Nagi",anime:"Blue Lock",move:"Godspeed Trap",power:91,malId:52199,stars:5},
+  {id:20,name:"Reo Mikage",anime:"Blue Lock",move:"Copy",power:82,malId:52200,stars:3},
+  {id:21,name:"Tanjiro Kamado",anime:"Demon Slayer",move:"Hinokami Kagura",power:85,malId:146156,stars:4},
+  {id:22,name:"Rengoku Kyojuro",anime:"Demon Slayer",move:"Flame Breathing 9th Form",power:94,malId:146160,stars:5},
+  {id:23,name:"Tengen Uzui",anime:"Demon Slayer",move:"Sound Breathing",power:88,malId:146162,stars:4},
+  {id:24,name:"Zenitsu Agatsuma",anime:"Demon Slayer",move:"Thunderclap Flash",power:80,malId:146157,stars:3},
+  {id:25,name:"Yuji Itadori",anime:"Jujutsu Kaisen",move:"Divergent Fist",power:86,malId:188644,stars:4},
+  {id:26,name:"Gojo Satoru",anime:"Jujutsu Kaisen",move:"Infinity",power:99,malId:188645,stars:5},
+  {id:27,name:"Megumi Fushiguro",anime:"Jujutsu Kaisen",move:"Ten Shadows",power:85,malId:188646,stars:4},
+  {id:28,name:"Ryomen Sukuna",anime:"Jujutsu Kaisen",move:"Malevolent Shrine",power:100,malId:188647,stars:5},
+  {id:29,name:"Eren Yeager",anime:"Attack on Titan",move:"Founding Titan",power:97,malId:40881,stars:5},
+  {id:30,name:"Levi Ackerman",anime:"Attack on Titan",move:"Thunder Spear",power:95,malId:40882,stars:5},
+  {id:31,name:"Mikasa Ackerman",anime:"Attack on Titan",move:"Ackerman Awakening",power:90,malId:40883,stars:4},
+  {id:32,name:"Armin Arlert",anime:"Attack on Titan",move:"Colossus Titan",power:84,malId:40884,stars:3},
+];
+
+const RC = {1:"#8899AA",2:"#4DA6FF",3:"#B44FFF",4:"#FFB700",5:"#FF4466"};
+const RN = {1:"COMMON",2:"RARE",3:"EPIC",4:"LEGENDARY",5:"MYTHIC"};
+const BREAK_TIPS = ["💧 Drink some water","🧘 Breathe deeply","🦵 Stand up and stretch","👀 Rest your eyes","🍎 Grab a snack","💪 You earned this"];
+const GEMS_SHORT = 15, GEMS_LONG = 25;
+const CIRC = 2 * Math.PI * 108;
+
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('focusApp') || 'null'); } catch { return null; }
+}
+let ST = loadState() || {
+  gems:150, sessions:0, totalPulls:0, gemsSpent:0, pity:0,
+  collection:[], rc:{1:0,2:0,3:0,4:0,5:0}, imgCache:{},
+  focusMins:45, shortMins:10, longMins:20
+};
+function saveState() { try { localStorage.setItem('focusApp', JSON.stringify(ST)); } catch {} }
+
+// ════════════════════════════════════
+// TIMER
+// ════════════════════════════════════
+let timerMode = 'focus';
+let timeLeft = ST.focusMins * 60;
+let totalTime = ST.focusMins * 60;
+let isRunning = false;
+let timerInterval = null;
+let reminderInterval = null;
+let breakInterval = null;
+
+function getMins(mode) {
+  return {focus: +document.getElementById('set-focus').value||45,
+          short: +document.getElementById('set-short').value||10,
+          long:  +document.getElementById('set-long').value||20}[mode];
+}
+
+const modeColors = {
+  focus:{main:'#4DA6FF',grad:'#B44FFF'},
+  short:{main:'#4BFFB0',grad:'#4BFFB0'},
+  long:{main:'#FFB700',grad:'#FFB700'}
+};
+
+function updateRingUI() {
+  const pct = totalTime > 0 ? timeLeft / totalTime : 1;
+  const offset = CIRC * (1 - pct);
+  document.getElementById('ring-progress').style.strokeDashoffset = offset;
+  document.getElementById('ring-progress').style.transition = isRunning ? 'stroke-dashoffset 1s linear' : 'none';
+  const c = modeColors[timerMode];
+  document.getElementById('rg-s1').setAttribute('stop-color', c.main);
+  document.getElementById('rg-s2').setAttribute('stop-color', c.grad);
+  document.getElementById('ring-time').textContent = fmt(timeLeft);
+  document.getElementById('ring-mode').textContent = timerMode === 'focus' ? 'FOCUS' : timerMode === 'short' ? 'SHORT BREAK' : 'LONG BREAK';
+  document.getElementById('ring-mode').style.color = c.main;
+  // play btn
+  const pb = document.getElementById('play-btn');
+  pb.textContent = isRunning ? '⏸' : '▶';
+  pb.style.background = `linear-gradient(135deg,${c.main},${c.grad})`;
+  pb.style.boxShadow = `0 4px 20px ${c.main}55`;
+  // mode pills
+  ['focus','short','long'].forEach(m => {
+    const el = document.getElementById('pill-'+m.replace('short','short').replace('long','long'));
+    const pid = {focus:'pill-focus',short:'pill-short',long:'pill-long'}[m];
+    const p = document.getElementById(pid);
+    if (m === timerMode) {
+      p.classList.add('active');
+      p.style.background = modeColors[m].main;
+    } else {
+      p.classList.remove('active');
+      p.style.background = 'transparent';
+    }
+  });
+}
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('dot'+i);
+    const sess = ST.sessions % 4;
+    d.className = 'sdot' + (i < sess ? ' done' : i === sess && timerMode === 'focus' ? ' current' : '');
+  }
+}
+
+function switchMode(mode, skipReset=false) {
+  if (isRunning) return;
+  timerMode = mode;
+  if (!skipReset) {
+    timeLeft = getMins(mode) * 60;
+    totalTime = timeLeft;
+  }
+  updateRingUI();
+  updateDots();
+}
+
+function toggleTimer() {
+  if (isRunning) { pauseTimer(); } else { startTimer(); }
+}
+
+function startTimer() {
+  isRunning = true;
+  updateRingUI();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('ring-time').textContent = fmt(timeLeft);
+    const pct = totalTime > 0 ? timeLeft / totalTime : 1;
+    document.getElementById('ring-progress').style.strokeDashoffset = CIRC * (1 - pct);
+    if (timeLeft <= 0) completeSession();
+  }, 1000);
+  // reminders every 15 min
+  clearInterval(reminderInterval);
+  reminderInterval = setInterval(showReminder, 15 * 60 * 1000);
+}
+
+function pauseTimer() {
+  isRunning = false;
+  clearInterval(timerInterval);
+  clearInterval(reminderInterval);
+  updateRingUI();
+}
+
+function resetTimer() {
+  pauseTimer();
+  timeLeft = getMins(timerMode) * 60;
+  totalTime = timeLeft;
+  updateRingUI();
+}
+
+function skipPhase() {
+  pauseTimer();
+  completeSession(true);
+}
+
+function completeSession(skipped=false) {
+  pauseTimer();
+  if (timerMode === 'focus' && !skipped) {
+    ST.sessions++;
+    const isLong = ST.sessions % 4 === 0;
+    const reward = isLong ? GEMS_LONG : GEMS_SHORT;
+    ST.gems += reward;
+    saveState();
+    updateGemDisplay();
+    showGemEarned(reward);
+    updateDots();
+    const nextMode = isLong ? 'long' : 'short';
+    const secs = getMins(nextMode) * 60;
+    timerMode = nextMode;
+    timeLeft = secs;
+    totalTime = secs;
+    updateRingUI();
+    startBreakLock(nextMode, secs);
+  } else {
+    timerMode = 'focus';
+    timeLeft = getMins('focus') * 60;
+    totalTime = timeLeft;
+    updateRingUI();
+  }
+}
+
+function showGemEarned(n) {
+  const el = document.getElementById('ring-gem');
+  el.textContent = `+${n} 💎`;
+  el.style.display = 'block';
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = 'popUp .4s both';
+  setTimeout(() => el.style.display = 'none', 2500);
+}
+
+const REMINDER_MSGS = ["💧 Time to hydrate!", "🧘 Roll your shoulders", "👀 20-20-20 eye rest", "🦵 Stand up briefly"];
+let reminderIdx = 0;
+function showReminder() {
+  const el = document.getElementById('reminder');
+  el.textContent = REMINDER_MSGS[reminderIdx++ % REMINDER_MSGS.length];
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// BREAK LOCK
+function startBreakLock(mode, secs) {
+  const lock = document.getElementById('break-lock');
+  document.getElementById('break-tip-text').textContent = BREAK_TIPS[Math.floor(Math.random()*BREAK_TIPS.length)];
+  lock.classList.add('open');
+  let left = secs, total = secs;
+  document.getElementById('break-time-display').textContent = fmt(left);
+  document.getElementById('break-bar').style.width = '0%';
+  clearInterval(breakInterval);
+  breakInterval = setInterval(() => {
+    left--;
+    document.getElementById('break-time-display').textContent = fmt(left);
+    document.getElementById('break-bar').style.width = ((total-left)/total*100)+'%';
+    if (left <= 0) {
+      clearInterval(breakInterval);
+      lock.classList.remove('open');
+      timerMode = 'focus';
+      timeLeft = getMins('focus') * 60;
+      totalTime = timeLeft;
+      updateRingUI();
+      updateDots();
+    }
+  }, 1000);
+}
+
+function fmt(s) {
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+
+// ════════════════════════════════════
+// CANVAS FX
+// ════════════════════════════════════
+const cv = document.getElementById('fx-canvas');
+const cx = cv.getContext('2d');
+let fxParticles = [], fxRaf = null;
+
+function resizeCv() {
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+}
+resizeCv();
+window.addEventListener('resize', resizeCv);
+
+function burst(colors, count=70) {
+  const x = cv.width/2, y = cv.height/2;
+  for (let i=0;i<count;i++) {
+    const a = Math.random()*Math.PI*2, spd = Math.random()*9+3;
+    fxParticles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,
+      life:1,dec:Math.random()*.018+.009,
+      r:Math.random()*5+2,col:colors[~~(Math.random()*colors.length)]});
+  }
+}
+function rarityBurst(stars) {
+  const m={1:['#8899AA'],2:['#4DA6FF','#fff'],3:['#B44FFF','#C880FF'],
+    4:['#FFB700','#FFF3A0','#FF8C00'],5:['#FF4466','#FFB700','#B44FFF','#fff']};
+  burst(m[stars]||m[1],90);
+}
+function runFX() {
+  cx.clearRect(0,0,cv.width,cv.height);
+  fxParticles = fxParticles.filter(p=>p.life>0);
+  for (const p of fxParticles) {
+    cx.globalAlpha=p.life; cx.fillStyle=p.col;
+    cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill();
+    p.x+=p.vx; p.y+=p.vy; p.vx*=.96; p.vy*=.96; p.life-=p.dec;
+  }
+  cx.globalAlpha=1;
+  fxRaf=requestAnimationFrame(runFX);
+}
+
+// ════════════════════════════════════
+// GACHA
+// ════════════════════════════════════
+function rollRarity(pity) {
+  if (pity>=50) return 5;
+  const r=Math.random();
+  if(r<.02)return 5; if(r<.10)return 4;
+  if(r<.30)return 3; if(r<.65)return 2; return 1;
+}
+function rollChar(stars) {
+  const pool=CHARS.filter(c=>c.stars===stars);
+  return pool.length?pool[~~(Math.random()*pool.length)]:CHARS[0];
+}
+function generatePull(count) {
+  const results=[]; let pity=ST.pity;
+  for(let i=0;i<count;i++){
+    const stars=rollRarity(pity);
+    if(stars===5)pity=0; else pity++;
+    let s=stars;
+    if(count===10&&i===9&&results.every(r=>r.stars<3)) s=Math.max(stars,3);
+    results.push({char:rollChar(s),stars:s,uid:Math.random().toString(36).slice(2)});
+  }
+  results.sort((a,b)=>a.stars-b.stars);
+  ST.pity=pity; return results;
+}
+
+async function fetchImg(malId) {
+  if(ST.imgCache[malId]) return ST.imgCache[malId];
+  try {
+    const r=await fetch(`https://api.jikan.moe/v4/characters/${malId}`);
+    const d=await r.json();
+    const url=d?.data?.images?.jpg?.image_url||null;
+    if(url){ST.imgCache[malId]=url;saveState();}
+    return url;
+  } catch { return null; }
+}
+
+let pullResults=[], revealedCount=0;
+
+async function doPull(count) {
+  const cost=count===1?10:90;
+  if(ST.gems<cost){showToast('Not enough 💎 gems!');return;}
+  ST.gems-=cost; ST.gemsSpent+=cost; ST.totalPulls+=count;
+  const results=generatePull(count);
+  results.forEach(r=>{
+    ST.collection.push({...r.char,stars:r.stars,uid:r.uid,pulledAt:Date.now()});
+    ST.rc[r.stars]=(ST.rc[r.stars]||0)+1;
+  });
+  saveState();
+  updateGemDisplay();
+  updatePityUI();
+
+  pullResults=results; revealedCount=0;
+  // prefetch
+  results.forEach(r=>fetchImg(r.char.malId));
+
+  // Open cinematic
+  const cin=document.getElementById('cinematic');
+  cin.classList.add('open');
+  fxParticles=[];
+  if(fxRaf)cancelAnimationFrame(fxRaf);
+  runFX();
+
+  // Reset phases
+  document.getElementById('cin-charge').classList.remove('show');
+  document.getElementById('cin-flash').style.opacity=0;
+  document.getElementById('cin-queue').classList.remove('show');
+  document.getElementById('cin-spotlight').classList.remove('show');
+
+  // PHASE 1: Charge
+  document.getElementById('cin-charge').classList.add('show');
+  burst(['#4DA6FF'],25); await sleep(380);
+  burst(['#B44FFF'],25); await sleep(380);
+  burst(['#FFB700','#FF4466'],40); await sleep(280);
+  burst(['#fff'],60);
+
+  // PHASE 2: Flash
+  const flash=document.getElementById('cin-flash');
+  flash.style.transition='opacity .07s'; flash.style.opacity=1;
+  document.getElementById('cin-charge').classList.remove('show');
+  await sleep(70);
+  flash.style.transition='opacity .55s'; flash.style.opacity=0;
+  await sleep(200);
+
+  // PHASE 3: Reveal
+  if(count===1) {
+    await singleReveal(results[0]);
+  } else {
+    await multiReveal(results);
+  }
+}
+
+async function singleReveal(result) {
+  const spot=document.getElementById('cin-spotlight');
+  spot.classList.add('show');
+  const img=await fetchImg(result.char.malId);
+  buildBigCard(result.char,result.stars,img);
+  setSpotRarity(result.stars);
+  rarityBurst(result.stars);
+  flashRarityName(result.stars);
+}
+
+async function multiReveal(results) {
+  const queue=document.getElementById('cin-queue');
+  const inner=document.getElementById('q-inner');
+  queue.classList.add('show');
+  inner.innerHTML='';
+  updateQProgress(0,results.length);
+  document.getElementById('q-hint').textContent='TAP EACH CARD TO REVEAL · BEST IS LAST';
+
+  for(let i=0;i<results.length;i++){
+    const slot=document.createElement('div');
+    slot.className='q-slot'; slot.textContent='✦';
+    slot.dataset.idx=i;
+    const r=results[i];
+    slot.onclick=()=>revealSlot(slot,r,results.length);
+    inner.appendChild(slot);
+    await sleep(65);
+    slot.style.opacity='1';
+  }
+}
+
+async function revealSlot(slot,result,total) {
+  if(slot.classList.contains('revealed')) return;
+  slot.classList.add('revealed');
+  slot.onclick=null; slot.textContent='';
+  revealedCount++;
+
+  const img=ST.imgCache[result.char.malId]||await fetchImg(result.char.malId);
+  slot.className=`q-slot revealed r${result.stars}`;
+  if(img){
+    const i=document.createElement('img');i.src=img;i.alt=result.char.name;slot.appendChild(i);
+  } else {
+    const ph=document.createElement('div');ph.className='q-ph';ph.textContent='⚔️';slot.appendChild(ph);
+  }
+  const ov=document.createElement('div'); ov.className='q-slot-ov';
+  ov.innerHTML=`<div class="q-slot-name">${result.char.name}</div><span class="q-slot-stars" style="color:${RC[result.stars]}">${'★'.repeat(result.stars)}</span>`;
+  slot.appendChild(ov);
+
+  rarityBurst(result.stars);
+  if(result.stars>=4) flashRarityName(result.stars);
+  updateQProgress(revealedCount,total);
+
+  if(revealedCount===total){
+    document.getElementById('q-hint').textContent='✦  ALL REVEALED — BEST CARD INCOMING  ✦';
+    await sleep(1200);
+    document.getElementById('cin-queue').classList.remove('show');
+    const best=result;
+    const spot=document.getElementById('cin-spotlight');
+    spot.classList.add('show');
+    const bimg=ST.imgCache[best.char.malId]||await fetchImg(best.char.malId);
+    buildBigCard(best.char,best.stars,bimg);
+    setSpotRarity(best.stars);
+    rarityBurst(best.stars); rarityBurst(best.stars);
+    flashRarityName(best.stars);
+  }
+}
+
+function buildBigCard(char,stars,imgUrl) {
+  const bc=document.getElementById('big-card');
+  bc.className=`big-card r${stars}`;
+  bc.innerHTML='';
+  if(imgUrl){const i=document.createElement('img');i.src=imgUrl;i.alt=char.name;bc.appendChild(i);}
+  else{const ph=document.createElement('div');ph.className='big-card-ph';ph.textContent='⚔️';bc.appendChild(ph);}
+  const bot=document.createElement('div'); bot.className='big-card-bot';
+  bot.innerHTML=`<div class="bc-stars" style="color:${RC[stars]}">${'★'.repeat(stars)}</div>
+    <div class="bc-name">${char.name}</div>
+    <div class="bc-anime">${char.anime}</div>
+    <div class="bc-move">✦ ${char.move}</div>`;
+  bc.appendChild(bot);
+}
+
+function setSpotRarity(stars) {
+  const el=document.getElementById('spot-rarity');
+  el.textContent=RN[stars];
+  el.style.color=RC[stars];
+  el.style.textShadow=`0 0 40px ${RC[stars]},0 0 80px ${RC[stars]}`;
+}
+
+function flashRarityName(stars) {
+  const el=document.createElement('div');
+  el.className='r-flash';
+  el.style.color=RC[stars];
+  el.style.textShadow=`0 0 40px ${RC[stars]},0 0 80px ${RC[stars]}`;
+  el.textContent=RN[stars];
+  document.getElementById('cinematic').appendChild(el);
+  setTimeout(()=>el.remove(),1900);
+}
+
+function updateQProgress(done,total) {
+  document.getElementById('q-prog-fill').style.width=(done/total*100)+'%';
+  document.getElementById('q-prog-txt').textContent=`${done} / ${total} revealed`;
+}
+
+function closeCin() {
+  document.getElementById('cinematic').classList.remove('open');
+  cancelAnimationFrame(fxRaf); fxParticles=[];
+  cx.clearRect(0,0,cv.width,cv.height);
+  document.getElementById('cin-spotlight').classList.remove('show');
+  document.getElementById('cin-queue').classList.remove('show');
+  renderCollection(); renderStats(); updateChampions();
+}
+
+// ════════════════════════════════════
+// COLLECTION
+// ════════════════════════════════════
+let collFilter='all';
+function setFilter(val,btn) {
+  collFilter=val;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCollection();
+}
+
+function renderCollection() {
+  const grid=document.getElementById('coll-grid');
+  const items=collFilter==='all'?ST.collection:ST.collection.filter(c=>c.stars===collFilter);
+  document.getElementById('coll-count').textContent=`(${ST.collection.length})`;
+  if(!items.length){
+    grid.innerHTML=`<div class="coll-empty"><div class="coll-empty-icon">🎴</div><div>No cards yet — go pull!</div></div>`;
+    return;
+  }
+  const sorted=[...items].sort((a,b)=>b.stars-a.stars||a.name.localeCompare(b.name));
+  grid.innerHTML='';
+  sorted.forEach(char=>{
+    const img=ST.imgCache[char.malId]||null;
+    const card=document.createElement('div');
+    card.className=`coll-card r${char.stars}`;
+    card.onclick=()=>openModal(char,img);
+    if(img){const i=document.createElement('img');i.src=img;i.alt=char.name;card.appendChild(i);}
+    else{const ph=document.createElement('div');ph.className='coll-ph';ph.textContent='⚔️';card.appendChild(ph);}
+    const ov=document.createElement('div'); ov.className='coll-ov';
+    ov.innerHTML=`<div class="coll-ov-name">${char.name}</div><span class="coll-ov-stars" style="color:${RC[char.stars]}">${'★'.repeat(char.stars)}</span>`;
+    card.appendChild(ov); grid.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════
+// MODAL
+// ════════════════════════════════════
+function openModal(char,imgUrl) {
+  const box=document.getElementById('modal-box');
+  box.innerHTML=`
+    ${imgUrl?`<img class="modal-img" src="${imgUrl}" alt="${char.name}">`:`<div class="modal-ph">⚔️</div>`}
+    <div class="modal-body">
+      <div class="modal-stars" style="color:${RC[char.stars]}">${'★'.repeat(char.stars)}</div>
+      <div class="modal-name">${char.name}</div>
+      <div class="modal-anime">${char.anime}</div>
+      <div class="modal-section">Signature Move</div>
+      <div class="modal-move">⚡ ${char.move}</div>
+      <div class="modal-section">Power Level</div>
+      <div class="power-row">
+        <div class="power-bg"><div class="power-fill" style="width:${char.power}%;background:${RC[char.stars]}"></div></div>
+        <span style="color:${RC[char.stars]};font-weight:700;font-size:13px">${char.power}</span>
+      </div>
+    </div>
+    <button class="modal-close-btn" onclick="closeModal()">CLOSE</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+// ════════════════════════════════════
+// STATS
+// ════════════════════════════════════
+function renderStats() {
+  document.getElementById('s-sessions').textContent=ST.sessions;
+  document.getElementById('s-pulls').textContent=ST.totalPulls;
+  document.getElementById('s-unique').textContent=new Set(ST.collection.map(c=>c.id)).size;
+  document.getElementById('s-mythic').textContent=ST.rc[5]||0;
+  const tot=ST.totalPulls||1;
+  [1,2,3,4,5].forEach(s=>{
+    const cnt=ST.rc[s]||0;
+    document.getElementById('bc'+s).textContent=cnt;
+    document.getElementById('br'+s).style.width=Math.round(cnt/tot*100)+'%';
+  });
+}
+
+function updatePityUI() {
+  document.getElementById('pity-num').textContent=ST.pity;
+  document.getElementById('pity-bar').style.width=Math.min(ST.pity/50*100,100)+'%';
+}
+
+function updateGemDisplay() {
+  document.getElementById('gem-count').textContent=ST.gems;
+}
+function addGems(n) {
+  ST.gems+=n; saveState(); updateGemDisplay();
+  showToast(`+${n} 💎 added!`);
+}
+
+// ════════════════════════════════════
+// CHAMPIONS
+// ════════════════════════════════════
+function updateChampions() {
+  const showcase=[...ST.collection].sort((a,b)=>b.stars-a.stars).slice(0,3);
+  const card=document.getElementById('champions-card');
+  if(!showcase.length){card.style.display='none';return;}
+  card.style.display='block';
+  const row=document.getElementById('champ-row');
+  row.innerHTML='';
+  showcase.forEach(char=>{
+    const img=ST.imgCache[char.malId]||null;
+    const c=document.createElement('div');
+    c.className=`champ-card r${char.stars}`;
+    if(img){const i=document.createElement('img');i.src=img;i.alt=char.name;c.appendChild(i);}
+    else{const ph=document.createElement('div');ph.className='champ-ph';ph.textContent='⚔️';c.appendChild(ph);}
+    const nm=document.createElement('div');nm.className='champ-name';nm.textContent=char.name;
+    c.appendChild(nm); row.appendChild(c);
+  });
+}
+
+// ════════════════════════════════════
+// TABS
+// ════════════════════════════════════
+const TABS=['timer','gacha','collection','stats'];
+function showTab(name) {
+  TABS.forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'':'none';
+    document.getElementById('nb-'+t).classList.toggle('active',t===name);
+  });
+  if(name==='collection') renderCollection();
+  if(name==='stats') renderStats();
+  document.getElementById('content').scrollTop=0;
+}
+
+// ════════════════════════════════════
+// TOAST
+// ════════════════════════════════════
+let toastTimer=null;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+timeLeft = ST.focusMins * 60;
+totalTime = timeLeft;
+document.getElementById('set-focus').value = ST.focusMins || 45;
+document.getElementById('set-short').value = ST.shortMins || 10;
+document.getElementById('set-long').value  = ST.longMins  || 20;
+
+// Save settings on change
+['set-focus','set-short','set-long'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',()=>{
+    ST.focusMins=+document.getElementById('set-focus').value||45;
+    ST.shortMins=+document.getElementById('set-short').value||10;
+    ST.longMins =+document.getElementById('set-long').value||20;
+    saveState();
+    if(!isRunning){timeLeft=getMins(timerMode)*60;totalTime=timeLeft;updateRingUI();}
+  });
+});
+
+updateRingUI(); updateDots(); updateGemDisplay();
+updatePityUI(); updateChampions();
+</script>
+
+</body>
+</html>
